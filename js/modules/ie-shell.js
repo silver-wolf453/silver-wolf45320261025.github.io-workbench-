@@ -34,7 +34,7 @@
     {
       label: 'IE 方法与工时工程',
       items: [
-        { id: 'ecrs-analysis', name: 'ECRS 改善分析', icon: 'ecrs', badge: 'P3' },
+        { id: 'ecrs-analysis', name: 'ECRS 改善分析', icon: 'ecrs' },
         { id: 'mtm-pts', name: 'MTM/PTS 动作', icon: 'mtm', badge: 'P4' },
         { id: 'worktime', name: '标准工时管理', icon: 'worktime' },
         { id: 'worktime-retest', name: '工时复测管理', icon: 'worktime' },
@@ -980,6 +980,8 @@
             if (document.getElementById('ieInspector').classList.contains('open')) renderInspector();
           });
         }
+        if (root.IEStdTimeModule && typeof root.IEStdTimeModule.install === 'function') root.IEStdTimeModule.install();
+        if (root.IEEcrsModule && typeof root.IEEcrsModule.install === 'function') root.IEEcrsModule.install();
         if (typeof root.route === 'function') root.route();
       })
       .catch(function (err) {
