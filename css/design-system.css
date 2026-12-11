@@ -1,0 +1,480 @@
+/* ==========================================================================
+   IE Engineer Workbench - Industrial Design System (Phase 2)
+   兼容原有工作台主题变量与壁纸层，升级为专业工业工程四区工作台布局
+   ========================================================================== */
+
+:root {
+  --ie-navy: #0f172a;
+  --ie-slate: #1e293b;
+  --ie-steel: #334155;
+  --ie-muted: #64748b;
+  --ie-border: #dce3ec;
+  --ie-surface: #ffffff;
+  --ie-surface-alt: #f8fafc;
+  --ie-accent: #1d4ed8;
+  --ie-accent-hover: #1e40af;
+  --ie-accent-soft: #eff6ff;
+  --ie-success: #0f766e;
+  --ie-success-soft: #f0fdfa;
+  --ie-warn: #b45309;
+  --ie-warn-soft: #fffbeb;
+  --ie-danger: #b91c1c;
+  --ie-danger-soft: #fef2f2;
+  --ie-radius-sm: 6px;
+  --ie-radius-md: 10px;
+  --ie-radius-lg: 14px;
+  --ie-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --ie-shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+  --ie-inspector-w: 320px;
+}
+
+/* 左侧导航工业分组样式 */
+.ie-brand-sub {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ie-muted);
+  letter-spacing: 0.04em;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+html.nav-collapsed .ie-brand-sub,
+html.nav-collapsed .ie-nav-group-label {
+  display: none !important;
+}
+.ie-nav-group-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ie-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 12px 12px 4px;
+  user-select: none;
+}
+.ie-nav-group-label:first-child {
+  padding-top: 4px;
+}
+.sidebar .nav-item {
+  font-size: 13px;
+  gap: 9px;
+}
+.sidebar .nav-item .ie-nav-badge {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ie-accent-soft);
+  color: var(--ie-accent);
+  font-weight: 600;
+}
+html.nav-collapsed .sidebar .nav-item .ie-nav-badge {
+  display: none;
+}
+
+/* 顶部 IE 上下文状态栏 */
+.ie-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--ie-border);
+  border-radius: var(--ie-radius-md);
+  box-shadow: var(--ie-shadow-sm);
+  backdrop-filter: blur(8px);
+}
+.ie-ctx-left,
+.ie-ctx-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ie-ctx-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ie-steel);
+  white-space: nowrap;
+}
+.ie-ctx-select {
+  height: 32px;
+  min-width: 190px;
+  max-width: 280px;
+  padding: 0 10px;
+  border: 1px solid var(--ie-border);
+  border-radius: var(--ie-radius-sm);
+  background: var(--ie-surface);
+  color: var(--ie-navy);
+  font-size: 13px;
+  font-weight: 500;
+}
+.ie-ctx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ie-surface-alt);
+  border: 1px solid var(--ie-border);
+  color: var(--ie-steel);
+  white-space: nowrap;
+}
+.ie-ctx-pill.ok {
+  background: var(--ie-success-soft);
+  border-color: #99f6e4;
+  color: var(--ie-success);
+}
+.ie-ctx-pill.warn {
+  background: var(--ie-warn-soft);
+  border-color: #fde68a;
+  color: var(--ie-warn);
+}
+.ie-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+}
+
+/* 右侧属性与分析抽屉 */
+.ie-inspector {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--ie-inspector-w);
+  max-width: 92vw;
+  background: var(--ie-surface);
+  border-left: 1px solid var(--ie-border);
+  box-shadow: -8px 0 30px rgba(15, 23, 42, 0.1);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.22s ease;
+}
+.ie-inspector.open {
+  transform: translateX(0);
+}
+.ie-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ie-border);
+  background: var(--ie-surface-alt);
+}
+.ie-inspector-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ie-navy);
+}
+.ie-inspector-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ie-inspector-section {
+  background: var(--ie-surface-alt);
+  border: 1px solid var(--ie-border);
+  border-radius: var(--ie-radius-md);
+  padding: 12px;
+}
+.ie-inspector-section h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ie-steel);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ie-kv-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 10px;
+  font-size: 12px;
+}
+.ie-kv-list dt {
+  color: var(--ie-muted);
+}
+.ie-kv-list dd {
+  margin: 0;
+  color: var(--ie-navy);
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+}
+
+/* 工业级 KPI 卡片与面板 */
+.ie-panel {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--ie-border);
+  border-radius: var(--ie-radius-lg);
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--ie-shadow-sm);
+}
+.ie-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.ie-panel-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ie-navy);
+}
+.ie-panel-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ie-muted);
+}
+.ie-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.ie-kpi-card {
+  background: var(--ie-surface);
+  border: 1px solid var(--ie-border);
+  border-radius: var(--ie-radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.ie-kpi-card:hover {
+  border-color: var(--ie-accent);
+  box-shadow: var(--ie-shadow-md);
+  transform: translateY(-1px);
+}
+.ie-kpi-label {
+  font-size: 12px;
+  color: var(--ie-muted);
+  font-weight: 500;
+}
+.ie-kpi-val {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ie-navy);
+  font-variant-numeric: tabular-nums;
+}
+.ie-kpi-meta {
+  font-size: 11px;
+  color: var(--ie-steel);
+}
+
+/* 标签页与工具栏 */
+.ie-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--ie-border);
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+.ie-tab {
+  border: 0;
+  background: transparent;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ie-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.ie-tab:hover {
+  color: var(--ie-navy);
+}
+.ie-tab.active {
+  color: var(--ie-accent);
+  border-bottom-color: var(--ie-accent);
+}
+.ie-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.ie-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ie-input,
+.ie-select,
+.ie-textarea {
+  border: 1px solid var(--ie-border);
+  border-radius: var(--ie-radius-sm);
+  padding: 7px 10px;
+  font-size: 13px;
+  color: var(--ie-navy);
+  background: var(--ie-surface);
+  font-family: inherit;
+}
+.ie-input:focus,
+.ie-select:focus,
+.ie-textarea:focus {
+  outline: none;
+  border-color: var(--ie-accent);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+/* 专业高密度数据表 */
+.ie-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ie-border);
+  border-radius: var(--ie-radius-md);
+  background: var(--ie-surface);
+}
+.ie-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+.ie-table th {
+  background: var(--ie-surface-alt);
+  color: var(--ie-steel);
+  font-weight: 600;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--ie-border);
+  white-space: nowrap;
+}
+.ie-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #eef2f6;
+  color: var(--ie-navy);
+  vertical-align: middle;
+}
+.ie-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ie-table tbody tr:hover {
+  background: #f8fbff;
+}
+.ie-table .num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ie-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--ie-surface-alt);
+  color: var(--ie-steel);
+  border: 1px solid var(--ie-border);
+}
+.ie-badge.active,
+.ie-badge.ok {
+  background: var(--ie-success-soft);
+  color: var(--ie-success);
+  border-color: #99f6e4;
+}
+.ie-badge.primary {
+  background: var(--ie-accent-soft);
+  color: var(--ie-accent);
+  border-color: #bfdbfe;
+}
+.ie-badge.warn {
+  background: var(--ie-warn-soft);
+  color: var(--ie-warn);
+  border-color: #fde68a;
+}
+
+/* 表单网格 */
+.ie-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.ie-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ie-form-field.full {
+  grid-column: 1 / -1;
+}
+.ie-form-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ie-steel);
+}
+.ie-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ie-border);
+}
+.ie-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--ie-muted);
+  font-size: 13px;
+}
+.ie-roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.ie-roadmap-card {
+  background: var(--ie-surface-alt);
+  border: 1px solid var(--ie-border);
+  border-radius: var(--ie-radius-md);
+  padding: 14px;
+}
+.ie-roadmap-card h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--ie-navy);
+}
+.ie-roadmap-card p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ie-muted);
+  line-height: 1.55;
+}
+
+/* 响应式适配（移动端） */
+@media (max-width: 768px) {
+  .ie-context-bar {
+    padding: 8px 10px;
+  }
+  .ie-ctx-select {
+    min-width: 150px;
+    width: 100%;
+  }
+  .ie-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .ie-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
