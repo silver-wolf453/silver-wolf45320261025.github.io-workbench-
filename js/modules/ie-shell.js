@@ -28,7 +28,7 @@
       label: '工作台与主数据',
       items: [
         { id: 'home', name: '工作台首页', icon: 'home' },
-        { id: 'master-data', name: '主数据中心', icon: 'master', badge: '基础' }
+        { id: 'master-data', name: '主数据中心', icon: 'master' }
       ]
     },
     {
@@ -38,7 +38,7 @@
         { id: 'mtm-pts', name: 'MTM/PTS 动作', icon: 'mtm' },
         { id: 'worktime', name: '标准工时管理', icon: 'worktime' },
         { id: 'worktime-retest', name: '工时复测管理', icon: 'worktime' },
-        { id: 'sop-center', name: 'SOP 管理中心', icon: 'sop', badge: 'P5' },
+        { id: 'sop-center', name: 'SOP 管理中心', icon: 'sop' },
         { id: 'line-balance', name: '产线平衡分析', icon: 'balance' }
       ]
     },
@@ -48,7 +48,7 @@
         { id: 'oee-analysis', name: 'OEE/DLE/UPH', icon: 'oee', badge: 'P6' },
         { id: 'downtime-analysis', name: '生产停机分析', icon: 'downtime', badge: 'P6' },
         { id: 'ecrs', name: '视频动作研究', icon: 'video' },
-        { id: 'excel-center', name: 'Excel 处理中心', icon: 'excel', badge: 'P5' }
+        { id: 'excel-center', name: 'Excel 处理中心', icon: 'excel' }
       ]
     },
     {
@@ -973,7 +973,7 @@
             if (document.getElementById('ieInspector').classList.contains('open')) renderInspector();
             var h = (location.hash || '#home').slice(1);
             if (h === 'home') injectHomeOverview();
-            else if (ROADMAP_MODULES[h]) renderRoadmapView(h);
+            else if (ROADMAP_MODULES[h] && (h === 'oee-analysis' || h === 'downtime-analysis')) renderRoadmapView(h);
           });
           root.IEEventBus.on('master:changed', function () {
             renderContextBar();
@@ -984,6 +984,8 @@
         if (root.IEEcrsModule && typeof root.IEEcrsModule.install === 'function') root.IEEcrsModule.install();
         if (root.IEMtmPtsModule && typeof root.IEMtmPtsModule.install === 'function') root.IEMtmPtsModule.install();
         if (root.IELineBalanceModule && typeof root.IELineBalanceModule.install === 'function') root.IELineBalanceModule.install();
+        if (root.IESopCenterModule && typeof root.IESopCenterModule.install === 'function') root.IESopCenterModule.install();
+        if (root.IEExcelCenterModule && typeof root.IEExcelCenterModule.install === 'function') root.IEExcelCenterModule.install();
         if (typeof root.route === 'function') root.route();
       })
       .catch(function (err) {
