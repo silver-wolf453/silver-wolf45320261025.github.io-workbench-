@@ -297,12 +297,268 @@
     };
   }
 
+
+  /* ================= MTM / PTS 动作分析算法 ================= */
+  var TMU_TO_SEC = 0.036;
+
+  function calculatePtsScheme(elements, options) {
+    var opts = options || {};
+    var list = Array.isArray(elements) ? elements : [];
+    var allowancePct = Math.max(0, Number(opts.allowancePct) || 0);
+    var allowanceMode = opts.allowanceMode === 'outer' ? 'outer' : 'inner';
+
+    var totalTmu = 0;
+    var normalized = list.map(function (el, idx) {
+      var unitTmu = Math.max(0, Number(el.tmuPerUnit) || 0);
+      var freq = Number(el.frequency);
+      if (!Number.isFinite(freq) || freq < 0) freq = 1;
+      var simo = !!el.simultaneous;
+      var effTmu = simo ? 0 : unitTmu * freq;
+      var effSec = effTmu * TMU_TO_SEC;
+      totalTmu += effTmu;
+      return {
+        seq: idx + 1,
+        description: String(el.description || '').trim() || ('动作 ' + (idx + 1)),
+        systemType: String(el.systemType || 'CUSTOM').trim(),
+        code: String(el.code || '').trim(),
+        condition: String(el.condition || '').trim(),
+        distanceCm: Math.max(0, Number(el.distanceCm) || 0),
+        tmuPerUnit: round(unitTmu, 2),
+        frequency: round(freq, 3),
+        simultaneous: simo,
+        effectiveTmu: round(effTmu, 2),
+        effectiveSec: round(effSec, 4)
+      };
+    });
+
+    var normalSec = totalTmu * TMU_TO_SEC;
+    var stdCalc = calculateStandardTime(normalSec, 100, allowancePct, allowanceMode);
+
+    return {
+      elements: normalized,
+      elementCount: normalized.length,
+      totalTmu: round(totalTmu, 2),
+      normalTimeSec: round(normalSec, 3),
+      normalTimeMin: round(normalSec / 60, 4),
+      allowancePct: stdCalc.allowancePct,
+      allowanceMode: stdCalc.allowanceMode,
+      standardTimeSec: stdCalc.standardTimeSec,
+      standardTimeMin: stdCalc.standardTimeMin,
+      theoreticalUph: stdCalc.theoreticalUph
+    };
+  }
+
+  function comparePtsSchemes(schemes) {
+    var list = Array.isArray(schemes) ? schemes : [];
+    var evaluated = list.map(function (s) {
+      var calc = calculatePtsScheme(s.elements, {
+        allowancePct: s.allowancePct,
+        allowanceMode: s.allowanceMode
+      });
+      return {
+        id: s.id || '',
+        schemeName: s.schemeName || '未命名方案',
+        systemType: s.systemType || 'CUSTOM',
+        totalTmu: calc.totalTmu,
+        normalTimeSec: calc.normalTimeSec,
+        standardTimeSec: calc.standardTimeSec,
+        theoreticalUph: calc.theoreticalUph
+      };
+    });
+    if (!evaluated.length) return { baseline: null, best: null, rows: [] };
+    var baseline = evaluated[0];
+    var best = evaluated.reduce(function (minObj, item) {
+      return item.totalTmu < minObj.totalTmu ? item : minObj;
+    }, evaluated[0]);
+
+    var rows = evaluated.map(function (item) {
+      var deltaTmu = round(baseline.totalTmu - item.totalTmu, 2);
+      var deltaSec = round(baseline.standardTimeSec - item.standardTimeSec, 3);
+      var savePct = baseline.totalTmu > 0 ? round((deltaTmu / baseline.totalTmu) * 100, 2) : 0;
+      return Object.assign({}, item, {
+        deltaTmuFromBase: deltaTmu,
+        deltaSecFromBase: deltaSec,
+        improvePctFromBase: savePct,
+        isBest: item.id === best.id && item.totalTmu === best.totalTmu
+      });
+    });
+
+    return { baseline: baseline, best: best, rows: rows };
+  }
+
+  function parseCsvLine(line) {
+    var res = [], cur = '', inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (inQ) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { res.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+    }
+    res.push(cur.trim());
+    return res;
+  }
+
+  function parsePtsLibraryCsv(csvText) {
+    var lines = String(csvText || '').replace(/^\uFEFF/, '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    if (lines.length < 2) return { records: [], errors: ['CSV 文件至少需要包含表头和 1 行数据'] };
+    var headers = parseCsvLine(lines[0]).map(function (h) { return h.toLowerCase(); });
+    function colIdx(names) {
+      for (var i = 0; i < names.length; i++) {
+        var idx = headers.indexOf(names[i].toLowerCase());
+        if (idx >= 0) return idx;
+      }
+      return -1;
+    }
+    var idxSys = colIdx(['systemtype', 'system', '体系类型', '体系']);
+    var idxCode = colIdx(['code', '动作代码', '编码']);
+    var idxCat = colIdx(['category', '类别', '动作类别']);
+    var idxCond = colIdx(['condition', '条件', '条件说明']);
+    var idxDist = colIdx(['distance', 'distancecm', '距离', '距离(cm)']);
+    var idxTmu = colIdx(['tmu', 'tmu值']);
+    var idxDesc = colIdx(['description', 'desc', '说明', '动作说明']);
+
+    if (idxCode < 0 || idxTmu < 0) {
+      return { records: [], errors: ['缺少必需列：动作代码 (code) 和 TMU (tmu)'] };
+    }
+
+    var records = [], errors = [];
+    for (var r = 1; r < lines.length; r++) {
+      var cols = parseCsvLine(lines[r]);
+      var code = cols[idxCode] || '';
+      var tmuVal = Number(cols[idxTmu]);
+      if (!code || !Number.isFinite(tmuVal) || tmuVal < 0) {
+        errors.push('第 ' + (r + 1) + ' 行数据无效（代码为空或 TMU 非合法数字）');
+        continue;
+      }
+      var sys = idxSys >= 0 && cols[idxSys] ? cols[idxSys].toUpperCase() : 'CUSTOM';
+      records.push({
+        id: 'ptslib_' + sys.replace(/[^A-Z0-9_-]/g, '_') + '_' + code.replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + r,
+        systemType: sys,
+        code: code,
+        category: idxCat >= 0 ? (cols[idxCat] || '') : '',
+        condition: idxCond >= 0 ? (cols[idxCond] || '') : '',
+        distanceCm: idxDist >= 0 ? (Number(cols[idxDist]) || 0) : 0,
+        tmu: round(tmuVal, 2),
+        description: idxDesc >= 0 ? (cols[idxDesc] || '') : '',
+        importedAt: new Date().toISOString()
+      });
+    }
+    return { records: records, errors: errors };
+  }
+
+  /* ================= 产线平衡分析算法 (Line Balancing) ================= */
+  function calculateLineBalance(stations, options) {
+    var opts = options || {};
+    var list = Array.isArray(stations) ? stations : [];
+    var workHoursPerDay = Math.max(0.5, Number(opts.workHoursPerDay) || 8);
+    var targetDailyOutput = Math.max(0, Number(opts.targetDailyOutput) || 0);
+    var targetTaktSec = Math.max(0, Number(opts.targetTaktSec) || 0);
+    if (!targetTaktSec && targetDailyOutput > 0) {
+      targetTaktSec = (workHoursPerDay * 3600) / targetDailyOutput;
+    }
+
+    var totalCtSec = 0;
+    var totalHeadcount = 0;
+    var bottleneckSec = 0;
+
+    var items = list.map(function (st, idx) {
+      var ct = Math.max(0, Number(st.cycleTimeSec) || 0);
+      var hc = Math.max(1, Math.round(Number(st.headcount) || 1));
+      var effCt = ct / hc;
+      totalCtSec += ct;
+      totalHeadcount += hc;
+      if (effCt > bottleneckSec) bottleneckSec = effCt;
+      return {
+        seq: idx + 1,
+        stationNo: String(st.stationNo || ('ST-' + String(idx + 1).padStart(2, '0'))),
+        operationName: String(st.operationName || ('工序 ' + (idx + 1))),
+        cycleTimeSec: round(ct, 2),
+        headcount: hc,
+        effectivePitchSec: round(effCt, 2),
+        notes: String(st.notes || '')
+      };
+    });
+
+    var stationCount = items.length;
+    var lobPct = (totalHeadcount > 0 && bottleneckSec > 0)
+      ? (totalCtSec / (totalHeadcount * bottleneckSec)) * 100
+      : 0;
+    var balanceLossPct = stationCount > 0 && bottleneckSec > 0 ? Math.max(0, 100 - lobPct) : 0;
+
+    var sumSqDiff = 0;
+    var bottlenecks = [];
+    items.forEach(function (it) {
+      it.isBottleneck = bottleneckSec > 0 && Math.abs(it.effectivePitchSec - round(bottleneckSec, 2)) < 0.011;
+      it.utilizationPct = bottleneckSec > 0 ? round((it.effectivePitchSec / bottleneckSec) * 100, 1) : 0;
+      it.idleSecPerCycle = bottleneckSec > 0 ? round(Math.max(0, bottleneckSec - it.effectivePitchSec), 2) : 0;
+      it.exceedsTakt = targetTaktSec > 0 && it.effectivePitchSec > targetTaktSec + 0.001;
+      if (it.isBottleneck) bottlenecks.push(it.stationNo + ' ' + it.operationName);
+      sumSqDiff += it.headcount * Math.pow(Math.max(0, bottleneckSec - it.effectivePitchSec), 2);
+    });
+
+    var smoothnessIndex = Math.sqrt(sumSqDiff);
+    var uph = bottleneckSec > 0 ? 3600 / bottleneckSec : 0;
+    var dailyCapacity = uph * workHoursPerDay;
+    var upph = totalHeadcount > 0 ? uph / totalHeadcount : 0;
+    var minTheoreticalHeadcount = targetTaktSec > 0 ? Math.ceil(totalCtSec / targetTaktSec) : 0;
+
+    return {
+      stations: items,
+      stationCount: stationCount,
+      totalHeadcount: totalHeadcount,
+      totalCtSec: round(totalCtSec, 2),
+      bottleneckSec: round(bottleneckSec, 2),
+      bottlenecks: bottlenecks,
+      lobPct: round(lobPct, 2),
+      balanceLossPct: round(balanceLossPct, 2),
+      smoothnessIndex: round(smoothnessIndex, 2),
+      targetTaktSec: round(targetTaktSec, 2),
+      workHoursPerDay: workHoursPerDay,
+      targetDailyOutput: targetDailyOutput,
+      uph: round(uph, 2),
+      dailyCapacity: Math.floor(dailyCapacity),
+      upph: round(upph, 2),
+      minTheoreticalHeadcount: minTheoreticalHeadcount,
+      meetsTakt: targetTaktSec > 0 ? bottleneckSec <= targetTaktSec + 0.001 : true
+    };
+  }
+
+  function compareLineBalances(beforeRes, afterRes) {
+    if (!beforeRes || !afterRes) return null;
+    var bottleneckDiff = round(beforeRes.bottleneckSec - afterRes.bottleneckSec, 2);
+    var lobGain = round(afterRes.lobPct - beforeRes.lobPct, 2);
+    var headcountSaved = beforeRes.totalHeadcount - afterRes.totalHeadcount;
+    var uphGainPct = beforeRes.uph > 0 ? round(((afterRes.uph - beforeRes.uph) / beforeRes.uph) * 100, 2) : 0;
+    var upphGainPct = beforeRes.upph > 0 ? round(((afterRes.upph - beforeRes.upph) / beforeRes.upph) * 100, 2) : 0;
+    var dailyOutputGain = afterRes.dailyCapacity - beforeRes.dailyCapacity;
+    return {
+      bottleneckDiffSec: bottleneckDiff,
+      lobGainPct: lobGain,
+      headcountSaved: headcountSaved,
+      uphGainPct: uphGainPct,
+      upphGainPct: upphGainPct,
+      dailyOutputGain: dailyOutputGain
+    };
+  }
+
   return {
     round: round,
     parseObservationNumbers: parseObservationNumbers,
     basicStats: basicStats,
     analyzeTimeObservations: analyzeTimeObservations,
     calculateStandardTime: calculateStandardTime,
-    calculateEcrsMetrics: calculateEcrsMetrics
+    calculateEcrsMetrics: calculateEcrsMetrics,
+    TMU_TO_SEC: TMU_TO_SEC,
+    calculatePtsScheme: calculatePtsScheme,
+    comparePtsSchemes: comparePtsSchemes,
+    parsePtsLibraryCsv: parsePtsLibraryCsv,
+    calculateLineBalance: calculateLineBalance,
+    compareLineBalances: compareLineBalances
   };
 });
