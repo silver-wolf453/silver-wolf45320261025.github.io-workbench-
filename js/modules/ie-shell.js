@@ -35,11 +35,11 @@
       label: 'IE 方法与工时工程',
       items: [
         { id: 'ecrs-analysis', name: 'ECRS 改善分析', icon: 'ecrs' },
-        { id: 'mtm-pts', name: 'MTM/PTS 动作', icon: 'mtm', badge: 'P4' },
+        { id: 'mtm-pts', name: 'MTM/PTS 动作', icon: 'mtm' },
         { id: 'worktime', name: '标准工时管理', icon: 'worktime' },
         { id: 'worktime-retest', name: '工时复测管理', icon: 'worktime' },
         { id: 'sop-center', name: 'SOP 管理中心', icon: 'sop', badge: 'P5' },
-        { id: 'line-balance', name: '产线平衡分析', icon: 'balance', badge: 'P4' }
+        { id: 'line-balance', name: '产线平衡分析', icon: 'balance' }
       ]
     },
     {
@@ -982,6 +982,8 @@
         }
         if (root.IEStdTimeModule && typeof root.IEStdTimeModule.install === 'function') root.IEStdTimeModule.install();
         if (root.IEEcrsModule && typeof root.IEEcrsModule.install === 'function') root.IEEcrsModule.install();
+        if (root.IEMtmPtsModule && typeof root.IEMtmPtsModule.install === 'function') root.IEMtmPtsModule.install();
+        if (root.IELineBalanceModule && typeof root.IELineBalanceModule.install === 'function') root.IELineBalanceModule.install();
         if (typeof root.route === 'function') root.route();
       })
       .catch(function (err) {
