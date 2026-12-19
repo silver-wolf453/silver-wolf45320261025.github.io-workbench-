@@ -45,8 +45,8 @@
     {
       label: '生产效率与视频研究',
       items: [
-        { id: 'oee-analysis', name: 'OEE/DLE/UPH', icon: 'oee', badge: 'P6' },
-        { id: 'downtime-analysis', name: '生产停机分析', icon: 'downtime', badge: 'P6' },
+        { id: 'oee-analysis', name: 'OEE/DLE/UPH', icon: 'oee' },
+        { id: 'downtime-analysis', name: '生产停机分析', icon: 'downtime' },
         { id: 'ecrs', name: '视频动作研究', icon: 'video' },
         { id: 'excel-center', name: 'Excel 处理中心', icon: 'excel' }
       ]
@@ -973,7 +973,7 @@
             if (document.getElementById('ieInspector').classList.contains('open')) renderInspector();
             var h = (location.hash || '#home').slice(1);
             if (h === 'home') injectHomeOverview();
-            else if (ROADMAP_MODULES[h] && (h === 'oee-analysis' || h === 'downtime-analysis')) renderRoadmapView(h);
+            
           });
           root.IEEventBus.on('master:changed', function () {
             renderContextBar();
@@ -986,6 +986,8 @@
         if (root.IELineBalanceModule && typeof root.IELineBalanceModule.install === 'function') root.IELineBalanceModule.install();
         if (root.IESopCenterModule && typeof root.IESopCenterModule.install === 'function') root.IESopCenterModule.install();
         if (root.IEExcelCenterModule && typeof root.IEExcelCenterModule.install === 'function') root.IEExcelCenterModule.install();
+        if (root.IEOeeModule && typeof root.IEOeeModule.install === 'function') root.IEOeeModule.install();
+        if (root.IEDowntimeModule && typeof root.IEDowntimeModule.install === 'function') root.IEDowntimeModule.install();
         if (typeof root.route === 'function') root.route();
       })
       .catch(function (err) {
